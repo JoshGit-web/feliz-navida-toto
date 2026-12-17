@@ -1015,6 +1015,11 @@ function openGift(gift){
   document.getElementById('songTitle').textContent=songs[i][0];
   document.getElementById('songArtist').textContent=songs[i][1];
 
+  document.getElementById('dedication').value=
+    load('toto-dedication-'+i);
+
+  giftOverlay.classList.add('active');
+
   if(!gift.userData.opened){
     gift.userData.opened=true;
     opened++;
@@ -1029,6 +1034,13 @@ function openGift(gift){
   }
 }
 
+document.getElementById('saveGift').onclick=()=>{
+  if(selectedGift){
+    save(
+      'toto-dedication-'+selectedGift.userData.index,
+      document.getElementById('dedication').value
+    );
+  }
 
   giftOverlay.classList.remove('active');
 };
@@ -1036,7 +1048,7 @@ function openGift(gift){
 document.getElementById('closeGift').onclick=()=>{
   giftOverlay.classList.remove('active');
 };
-
+  
 /* =====================================
    13. ESFERAS CON FRASES
 ===================================== */
