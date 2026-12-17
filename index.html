@@ -1001,7 +1001,6 @@ renderer.domElement.addEventListener('dblclick',()=>{
 /* =====================================
    12. REGALOS INTERACTIVOS
 ===================================== */
-
 let opened=0;
 let selectedGift=null;
 
@@ -1014,9 +1013,6 @@ function openGift(gift){
 
   document.getElementById('songTitle').textContent=songs[i][0];
   document.getElementById('songArtist').textContent=songs[i][1];
-
-  document.getElementById('dedication').value=
-    load('toto-dedication-'+i);
 
   giftOverlay.classList.add('active');
 
@@ -1033,17 +1029,6 @@ function openGift(gift){
     gift.userData.lidPivot.rotation.x=-1.7;
   }
 }
-
-document.getElementById('saveGift').onclick=()=>{
-  if(selectedGift){
-    save(
-      'toto-dedication-'+selectedGift.userData.index,
-      document.getElementById('dedication').value
-    );
-  }
-
-  giftOverlay.classList.remove('active');
-};
 
 document.getElementById('closeGift').onclick=()=>{
   giftOverlay.classList.remove('active');
