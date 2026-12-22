@@ -1,4 +1,3 @@
-
 <!DOCTYPE html>
 <html lang="es">
 <head>
@@ -133,7 +132,7 @@ header p {
   text-transform:uppercase;
 }
 
-.modal textarea,
+/* El cuadro de texto queda reservado para la carta */
 .letter textarea {
   width:100%;
   min-height:100px;
@@ -281,16 +280,12 @@ header p {
 </header>
 
 <div class="counter" id="counter">0 / 25 regalos abiertos</div>
- 
 
 <div class="overlay" id="giftOverlay">
   <div class="modal">
     <div style="font-size:35px">🎁</div>
     <h2 id="songTitle"></h2>
     <div class="artist" id="songArtist"></div>
-    <p>Una pequeña dedicatoria para ti:</p>
-    <textarea id="dedication" placeholder="Escribe aquí tu pequeña frase..."></textarea>
-    <button id="saveGift">Guardar dedicatoria</button>
     <button class="close" id="closeGift">Cerrar</button>
   </div>
 </div>
@@ -332,6 +327,7 @@ A pesar de que llevamos relativamente poco tiempo quiero agradecerte por lo que 
 Feliz navidad, mi niño, estas son epocas hermosas y quiero que hoy sonrías, en realidad quiero que sonrías todos los días pero bueno. Algún día podrémos de verdad estar juntos en navidad, te llevaré con mi familia, comeremos mucho, te incluiremos en el intercambio y mi abuela te regalará algo al igual que a nosotros, asaremos bombones en la fogata que hara mi abuela en el patio, nos contara sus historias de terror en el frío de una hermosa noche, luego saldrémos a quemar cosas con mis primos y te agarraré de las manos y te abrazaré si tienes frío y todo será perfecto, je perdón me perdí del punto.
 
 Te amo Tomás Hernández, la primera primera vez que te lo dije te entregué mi corazón, mi vida y mi alma a tus pies, espero que los sigas cuidando cómo hasta ahora, confío en tí para hacerme sonreír el resto de mi vida así cómo yo estoy comprometido a hacerlo por tí, sé que podemos llegar lejos si estamos juntos.. 𖹭"></textarea>
+
       <div class="signature">Con cariño, Josepe.</div>
       <div id="letterActions">
         <button id="saveLetter">Guardar carta</button>
@@ -406,400 +402,7 @@ const phrases = [
  "Que nunca falte música en tus días.",
  "Feliz Navidad, Toto."
 ];
-
-/* =====================================
-   2. GUARDADO
-===================================== */
-
-function load(key,fallback='') {
-  try {
-    return localStorage.getItem(key) ?? fallback;
-  } catch {
-    return fallback;
-  }
-}
-
-function save(key,value) {
-  try {
-    localStorage.setItem(key,value);
-  } catch {
-    console.warn('No se pudo guardar el contenido.');
-  }
-}
-
-/* =====================================
-   3. ESCENA 3D
-===================================== */
-
-const scene = new THREE.Scene();
-scene.background = new THREE.Color(0x18392e);
-scene.fog = new THREE.FogExp2(0x18392e,.018);
-
-const camera = new THREE.PerspectiveCamera(
-  42,
-  innerWidth/innerHeight,
-  .1,
-  150
-);
-
-camera.position.set(0,6.8,12.8);
-camera.lookAt(0,2.1,0);
-
-const renderer = new THREE.WebGLRenderer({
-  antialias:true,
-  powerPreference:'high-performance'
-});
-
-renderer.setSize(innerWidth,innerHeight);
-renderer.setPixelRatio(Math.min(devicePixelRatio,2));
-renderer.shadowMap.enabled=true;
-renderer.shadowMap.type=THREE.PCFSoftShadowMap;
-renderer.outputColorSpace=THREE.SRGBColorSpace;
-renderer.toneMapping=THREE.ACESFilmicToneMapping;
-renderer.toneMappingExposure=1.2;
-
-document.body.appendChild(renderer.domElement);
-
-/* Iluminación */
-
-scene.add(new THREE.HemisphereLight(0xffe9ce,0x244c3a,2));
-
-const mainLight=new THREE.DirectionalLight(0xffe4ba,3);
-mainLight.position.set(-5,10,7);
-mainLight.castShadow=true;
-mainLight.shadow.mapSize.set(1024,1024);
-scene.add(mainLight);
-
-const ambientLight=new THREE.PointLight(0x9ec9aa,35,20);
-ambientLight.position.set(5,5,-5);
-scene.add(ambientLight);
-
-/*
-  IMPORTANTE:
-  TODO el escenario se encuentra dentro de world.
-  Al girar world, giran el árbol, los regalos,
-  las esferas y la plataforma conjuntamente.
-*/
-
-const world=new THREE.Group();
-scene.add(world);
-
-/* =====================================
-   4. PLATAFORMA CIRCULAR
-===================================== */
-
-const platform=new THREE.Mesh(
-  new THREE.CylinderGeometry(5.2,5.35,.35,64),
-  new THREE.MeshStandardMaterial({
-    color:0xe8dfca,
-    roughness:.9
-  })
-);
-
-platform.position.y=-.22;
-platform.receiveShadow=true;
-platform.castShadow=true;
-world.add(platform);
-
-// Borde decorativo dorado
-const rim=new THREE.Mesh(
-  new THREE.TorusGeometry(5.12,.045,8,80),
-  new THREE.MeshStandardMaterial({
-    color:0xd7b875,
-    metalness:.6,
-    roughness:.35
-  })
-);
-
-rim.rotation.x=Math.PI/2;
-rim.position.y=-.04;
-world.add(rim);
-
-// Superficie nevada
-const snowFloor=new THREE.Mesh(
-  new THREE.CircleGeometry(5.05,64),
-  new THREE.MeshStandardMaterial({
-    color:0xf1e9d9,
-    roughness:1
-  })
-);
-
-snowFloor.rotation.x=-Math.PI/2;
-snowFloor.position.y=-.035;
-world.add(snowFloor);
-
-/* =====================================
-   5. ÁRBOL CENTRAL
-===================================== */
-
-const tree=new THREE.Group();
-world.add(tree);
-
-const greens=[
-  0x28533b,
-  0x326548,
-  0x214631,
-  0x396c4d
-];
-
-for(let i=0;i<5;i++){
-  const height=1.55+i*.18;
-  const radius=1.8-i*.31;
-
-  const cone=new THREE.Mesh(
-    new THREE.ConeGeometry(radius,height,20),
-    new THREE.MeshStandardMaterial({
-      color:greens[i%greens.length],
-      roughness:.9
-    })
-  );
-
-  cone.position.y=.75+i*.83;
-  cone.castShadow=true;
-  cone.receiveShadow=true;
-  tree.add(cone);
-}
-
-// Tronco
-const trunk=new THREE.Mesh(
-  new THREE.CylinderGeometry(.28,.4,1.2,12),
-  new THREE.MeshStandardMaterial({color:0x795139})
-);
-
-trunk.position.y=.35;
-tree.add(trunk);
-
-/* =====================================
-   6. ESTRELLA
-===================================== */
-
-const shape=new THREE.Shape();
-
-for(let i=0;i<10;i++){
-  const radius=i%2===0?.45:.2;
-  const angle=i*Math.PI/5-Math.PI/2;
-  const x=Math.cos(angle)*radius;
-  const y=Math.sin(angle)*radius;
-
-  if(i===0) shape.moveTo(x,y);
-  else shape.lineTo(x,y);
-}
-
-shape.closePath();
-
-const star=new THREE.Mesh(
-  new THREE.ExtrudeGeometry(shape,{
-    depth:.12,
-    bevelEnabled:true,
-    bevelThickness:.06,
-    bevelSize:.035,
-    bevelSegments:3
-  }),
-  new THREE.MeshStandardMaterial({
-    color:0xffd66e,
-    emissive:0xffb82f,
-    emissiveIntensity:1.5,
-    metalness:.5,
-    roughness:.25
-  })
-);
-
-star.position.y=5.45;
-star.userData.type='star';
-star.castShadow=true;
-tree.add(star);
-
-const starLight=new THREE.PointLight(0xffd36a,5,4);
-starLight.position.y=5.5;
-tree.add(starLight);
-
-/* =====================================
-   7. ESFERAS NAVIDEÑAS
-===================================== */
-
-const ornaments=[];
-const colors=[
-  0xa83235,
-  0xd7b875,
-  0x91b5c7,
-  0xe9ddc3,
-  0x3e7955
-];
-
-for(let i=0;i<34;i++){
-  const y=.85+(i%17)*.255;
-  const radius=1.75-(y/6)*1.45;
-  const angle=i*2.399;
-
-  const ball=new THREE.Mesh(
-    new THREE.SphereGeometry(.115,16,16),
-    new THREE.MeshStandardMaterial({
-      color:colors[i%colors.length],
-      metalness:.3,
-      roughness:.25,
-      emissive:colors[i%colors.length],
-      emissiveIntensity:.12
-    })
-  );
-
-  ball.position.set(
-    Math.cos(angle)*radius,
-    y,
-    Math.sin(angle)*radius
-  );
-
-  ball.userData={
-    type:'sphere',
-    message:phrases[i%phrases.length]
-  };
-
-  tree.add(ball);
-  ornaments.push(ball);
-}
-
-/* =====================================
-   8. LUCES DEL ÁRBOL
-===================================== */
-
-const lights=[];
-
-for(let i=0;i<125;i++){
-  const y=.35+(i/125)*4.8;
-  const radius=1.8-(y/6)*1.5;
-  const angle=i*.49;
-
-  const color=[
-    0xffd36d,
-    0xff6872,
-    0x9bd6ff,
-    0xa4e6a7,
-    0xfff1c3
-  ][i%5];
-
-  const bulb=new THREE.Mesh(
-    new THREE.SphereGeometry(.045,8,8),
-    new THREE.MeshBasicMaterial({
-      color,
-      transparent:true
-    })
-  );
-
-  bulb.position.set(
-    Math.cos(angle)*radius,
-    y,
-    Math.sin(angle)*radius
-  );
-
-  bulb.userData.phase=Math.random()*Math.PI*2;
-
-  tree.add(bulb);
-  lights.push(bulb);
-}
-
-/* =====================================
-   9. LOS 25 REGALOS
-===================================== */
-
-const gifts=[];
-const giftColors=[
-  0x9f3437,
-  0x28533b,
-  0xd8bd88,
-  0x8aafbd,
-  0xe8ddc6
-];
-
-function createGift(index){
-
-  const isTOP=[2,3,23,24].includes(index);
-
-  const size=isTOP?1.0:.67+(index%4)*.075;
-  const color=giftColors[index%giftColors.length];
-
-  const gift=new THREE.Group();
-
-  const boxMaterial=new THREE.MeshStandardMaterial({
-    color,
-    roughness:.5
-  });
-
-  // Caja
-  const body=new THREE.Mesh(
-    new THREE.BoxGeometry(size,size*.75,size*.85),
-    boxMaterial
-  );
-
-  body.position.y=size*.375;
-  body.castShadow=true;
-  body.receiveShadow=true;
-  gift.add(body);
-
-  // Cinta vertical
-  const ribbonMaterial=new THREE.MeshStandardMaterial({
-    color:isTOP?0xd9b979:0xf1e2c4,
-    metalness:.4,
-    roughness:.3
-  });
-
-  const ribbon=new THREE.Mesh(
-    new THREE.BoxGeometry(size*.15,size*.78,size*.88),
-    ribbonMaterial
-  );
-
-  ribbon.position.y=size*.375;
-  gift.add(ribbon);
-
-  // Cinta horizontal
-  const ribbon2=new THREE.Mesh(
-    new THREE.BoxGeometry(size,size*.15,size*.14),
-    ribbonMaterial
-  );
-
-  ribbon2.position.y=size*.77;
-  gift.add(ribbon2);
-
-  // Tapa independiente
-  const lidPivot=new THREE.Group();
-  lidPivot.position.y=size*.75;
-
-  const lid=new THREE.Mesh(
-    new THREE.BoxGeometry(size*1.06,size*.16,size*.92),
-    boxMaterial
-  );
-
-  lid.position.y=size*.08;
-  lid.castShadow=true;
-  lidPivot.add(lid);
-
-  gift.add(lidPivot);
-
-  // Moño
-  for(const side of [-1,1]){
-    const bow=new THREE.Mesh(
-      new THREE.TorusGeometry(size*.13,size*.045,8,16),
-      ribbonMaterial
-    );
-
-    bow.position.set(side*size*.12,size*.86,0);
-    gift.add(bow);
-  }
-
-  /*
-    POSICIONES CIRCULARES:
-    Los 25 regalos se reparten alrededor del árbol.
-    Ninguno queda reservado únicamente para el frente.
-  */
-
-  const angle=(index/25)*Math.PI*2;
-  const radius=3.05+(index%3)*.48;
-
-  gift.position.set(
-    Math.sin(angle)*radius,
-    -.02,
-    Math.cos(angle)*radius
-  );
-
-  // Orientación hacia afuera del círculo
+    // Orientación hacia afuera del círculo
   gift.rotation.y=angle;
 
   // Los cuatro regalos TOP son un poco mayores
@@ -997,18 +600,15 @@ renderer.domElement.addEventListener('dblclick',()=>{
   world.rotation.set(0,0,0);
   camera.position.set(0,6.8,12.8);
 });
-
-/* =====================================
+  /* =====================================
    12. REGALOS INTERACTIVOS
 ===================================== */
+
 let opened=0;
-let selectedGift=null;
 
 const giftOverlay=document.getElementById('giftOverlay');
 
 function openGift(gift){
-  selectedGift=gift;
-
   const i=gift.userData.index;
 
   document.getElementById('songTitle').textContent=songs[i][0];
@@ -1033,7 +633,8 @@ function openGift(gift){
 document.getElementById('closeGift').onclick=()=>{
   giftOverlay.classList.remove('active');
 };
-  
+
+
 /* =====================================
    13. ESFERAS CON FRASES
 ===================================== */
@@ -1048,6 +649,7 @@ function openSphere(sphere){
 document.getElementById('closeSphere').onclick=()=>{
   document.getElementById('sphereOverlay').classList.remove('active');
 };
+
 
 /* =====================================
    14. SOBRE Y CARTA NAVIDEÑA
@@ -1089,6 +691,7 @@ document.getElementById('closeLetter').onclick=()=>{
   document.getElementById('saveLetter').textContent='Guardar carta';
 };
 
+
 /* Cerrar ventanas */
 
 document.querySelectorAll('.overlay').forEach(overlay=>{
@@ -1098,6 +701,7 @@ document.querySelectorAll('.overlay').forEach(overlay=>{
     }
   });
 });
+
 
 /* =====================================
    15. ANIMACIONES
@@ -1153,6 +757,7 @@ function animate(){
 }
 
 animate();
+
 
 /* =====================================
    16. RESPONSIVE
