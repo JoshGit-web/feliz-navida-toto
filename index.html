@@ -282,67 +282,140 @@ header p {
 <div class="counter" id="counter">0 / 25 regalos abiertos</div>
  
 
-<div class="overlay" id="giftOverlay">
-  <div class="modal">
-    <div style="font-size:35px">🎁</div>
-    <h2 id="songTitle"></h2>
-    <div class="artist" id="songArtist"></div>
-    <button class="close" id="closeGift">Cerrar</button>
-  </div>
-</div>
 
-<div class="overlay" id="sphereOverlay">
-  <div class="modal">
-    <div style="font-size:35px">✨</div>
-    <h2 id="sphereMessage"></h2>
-    <button id="closeSphere">Volver al árbol</button>
-  </div>
-</div>
+<div id="letterOverlay">
+  <div class="letter-container">
+    <button id="closeLetter" aria-label="Cerrar carta">×</button>
 
-<div class="overlay" id="starOverlay">
-  <div id="envelope">
-    <h2 style="font-family:'Playfair Display';color:#f4e3bd">
-      Una carta para ti
-    </h2>
-    <p style="font-size:12px;color:#ddc99f">
-      Hay algo que quiero decirte esta Navidad...
-    </p>
+    <div class="envelope-heart">♥</div>
 
-    <div class="envelope" id="envelopeBox">
-      <div class="flap"></div>
-      <div class="heart">♥</div>
-    </div>
+    <div class="letter-content">
+      <div class="letter-decoration">✦ FELIZ NAVIDAD ✦</div>
 
-    <p id="envelopeHint" style="font-size:12px;color:#e9d7b3">
-      Toca el sobre para descubrir tu carta
-    </p>
+      <h2>Para mi Toto</h2>
 
-    <div class="letter" id="letter">
-      <h2>Querido Toto,</h2>
-      <textarea id="letterText" placeholder="Feliz navidad Totito
+      <div class="letter-text">
+        <p>Primero que nada, gracias por estar conmigo esta navidad, contigo todo cambia, desde los días más importantes hasta los días más simples, tú haces todo más bonito, más tranquilo.</p>
 
-Primero que nada, gracias por estar conmigo esta navidad, contigo todo cambia, desde los días más importantes hasta los días más simples, tú haces todo más bonito, más tranquilo.
+        <p>A pesar de que llevamos relativamente poco tiempo quiero agradecerte por lo que hemos vivido juntos, me hace muy feliz poder llamarme tu novio y sé que no empezamos muy bien diciembre pero quiero que sepas algo; a penas comenzamos este viaje juntos y las diferencias querran ponernos obstaculos muchas veces, pero nuestro amor es más fuerte que todo eso y no porque discutamos un día o nos enojemos cambiará lo que siento por tí, no hay nada que pueda cambiar eso y no me voy a rendir tan fácil, nuestro amor vale el esfuerzo y el trabajo en equipo para lograr todo lo que nos proponemos juntos.</p>
 
-A pesar de que llevamos relativamente poco tiempo quiero agradecerte por lo que hemos vivido juntos, me hace muy feliz poder llamarme tu novio y sé que no empezamos muy bien diciembre pero quiero que sepas algo; a penas comenzamos este viaje juntos y las diferencias querran ponernos obstaculos muchas veces, pero nuestro amor es más fuerte que todo eso y no porque discutamos un día o nos enojemos cambiará lo que siento por tí, no hay nada que pueda cambiar eso y no me voy a rendir tan fácil, nuestro amor vale el esfuerzo y el trabajo en equipo para lograr todo lo que nos proponemos juntos.
+        <p>Feliz navidad, mi niño, estas son epocas hermosas y quiero que hoy sonrías, en realidad quiero que sonrías todos los días pero bueno. Algún día podrémos de verdad estar juntos en navidad, te llevaré con mi familia, comeremos mucho, te incluiremos en el intercambio y mi abuela te regalará algo al igual que a nosotros, asaremos bombones en la fogata que hara mi abuela en el patio, nos contara sus historias de terror en el frío de una hermosa noche, luego saldrémos a quemar cosas con mis primos y te agarraré de las manos y te abrazaré si tienes frío y todo será perfecto, je perdón me perdí del punto.</p>
 
-Feliz navidad, mi niño, estas son epocas hermosas y quiero que hoy sonrías, en realidad quiero que sonrías todos los días pero bueno. Algún día podrémos de verdad estar juntos en navidad, te llevaré con mi familia, comeremos mucho, te incluiremos en el intercambio y mi abuela te regalará algo al igual que a nosotros, asaremos bombones en la fogata que hara mi abuela en el patio, nos contara sus historias de terror en el frío de una hermosa noche, luego saldrémos a quemar cosas con mis primos y te agarraré de las manos y te abrazaré si tienes frío y todo será perfecto, je perdón me perdí del punto.
-
-Te amo Tomás Hernández, la primera primera vez que te lo dije te entregué mi corazón, mi vida y mi alma a tus pies, espero que los sigas cuidando cómo hasta ahora, confío en tí para hacerme sonreír el resto de mi vida así cómo yo estoy comprometido a hacerlo por tí, sé que podemos llegar lejos si estamos juntos.. 𖹭"></textarea>
-      <div class="signature">Con cariño, Josepe.</div>
-      <div id="letterActions">
-        <button id="saveLetter">Guardar carta</button>
+        <p>Te amo Tomás Hernández, la primera primera vez que te lo dije te entregué mi corazón, mi vida y mi alma a tus pies, espero que los sigas cuidando cómo hasta ahora, confío en tí para hacerme sonreír el resto de mi vida así cómo yo estoy comprometido a hacerlo por tí, sé que podemos llegar lejos si estamos juntos.. 𖹭</p>
       </div>
-    </div>
 
-    <button id="closeLetter" style="background:#d9b979;color:#274536">
-      Volver al árbol
-    </button>
+      <div class="letter-signature">Con amor, siempre.</div>
+    </div>
   </div>
 </div>
 
-<script type="module">
-import * as THREE from 'three';
+<style>
+#letterOverlay {
+  display: none;
+  position: fixed;
+  inset: 0;
+  z-index: 1000;
+  background: rgba(10, 20, 15, 0.85);
+  backdrop-filter: blur(9px);
+  align-items: center;
+  justify-content: center;
+  padding: 20px;
+}
 
+#letterOverlay.active {
+  display: flex;
+  animation: letterFade .4s ease;
+}
+
+.letter-container {
+  position: relative;
+  width: min(560px, 95vw);
+  max-height: 85vh;
+  overflow-y: auto;
+  background: #f5e9d2;
+  color: #574536;
+  border: 7px solid #b48a54;
+  border-radius: 12px;
+  box-shadow: 0 15px 60px #0008;
+  animation: letterAppear .6s ease;
+}
+
+#closeLetter {
+  position: sticky;
+  float: right;
+  top: 8px;
+  margin: 8px 12px 0 0;
+  border: none;
+  background: #d7b98b;
+  color: #59432e;
+  border-radius: 50%;
+  width: 34px;
+  height: 34px;
+  font-size: 24px;
+  cursor: pointer;
+  z-index: 2;
+}
+
+.envelope-heart {
+  text-align: center;
+  padding-top: 28px;
+  color: #b64b4b;
+  font-size: 38px;
+}
+
+.letter-content {
+  padding: 15px 30px 35px;
+}
+
+.letter-decoration {
+  text-align: center;
+  font-size: 11px;
+  letter-spacing: 4px;
+  color: #a27a49;
+  margin: 15px 0;
+}
+
+.letter-content h2 {
+  text-align: center;
+  font-size: 32px;
+  font-weight: normal;
+  margin-bottom: 25px;
+}
+
+.letter-text {
+  font-size: 15px;
+  line-height: 1.85;
+  text-align: justify;
+}
+
+.letter-text p {
+  margin-bottom: 18px;
+}
+
+.letter-signature {
+  text-align: center;
+  margin-top: 25px;
+  font-style: italic;
+  font-size: 17px;
+  color: #a05a50;
+}
+
+@keyframes letterFade {
+  from { opacity: 0; }
+  to { opacity: 1; }
+}
+
+@keyframes letterAppear {
+  from {
+    opacity: 0;
+    transform: translateY(35px) scale(.95);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
+ {
+  
 /* =====================================
    1. CANCIONES
 ===================================== */
